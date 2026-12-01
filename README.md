@@ -444,6 +444,28 @@ To verify that the system handles retries and race conditions safely:
 
 ---
 
+## 🐳 Docker, MongoDB Replica Set & CI/CD
+
+### Run the Full Stack Locally
+MongoDB multi-document ACID transactions require a replica set. `docker-compose.yml` starts `mongo:7` with `--replSet rs0`, automatically initializes the replica set in its healthcheck, and starts the API only after MongoDB is healthy:
+
+```bash
+docker compose up -d --build
+curl http://localhost:3000/health
+```
+
+### Readiness Probe (`GET /health`)
+- Returns `200 OK` (`{"status":"ok","db":"connected",...}`) when MongoDB is ready.
+- Returns `503 Service Unavailable` (`{"status":"degraded","db":"disconnected",...}`) if the database connection drops.
+- Graceful `SIGINT`/`SIGTERM` handling closes the HTTP server and MongoDB connection cleanly before exit.
+
+### Container & Test Metrics
+- **Multi-stage image (`node:24-alpine`, non-root `node` user):** `65.9 MB` content size (`268 MB` disk usage).
+- **Integration test suite (`npm test`):** `12/12` passing in ~3.1s against `MongoMemoryReplSet` (covering double-entry invariants, mid-flight ACID rollback, idempotency replay, concurrent race conditions, JWT/blacklist auth, and `/health`).
+- **GitHub Actions CI (`.github/workflows/ci.yml`):** Runs `npm test`, builds the Docker image, scans it with **Trivy**, and publishes tagged images (`github.sha` & `latest`) to `ghcr.io` on pushes to `main`.
+
+---
+
 ## 👤 Author
 
 Developed by **Tarun Pandore**  

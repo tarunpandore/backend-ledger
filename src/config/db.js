@@ -1,11 +1,16 @@
 const mongoose = require('mongoose');
 
 /**
- * Connect to MongoDB database
- * Ensures strict connection handling with error logging.
+ * Connect to MongoDB database.
+ * Returns the connection promise so the server starts after DB readiness.
  */
 function connectToDB() {
-    mongoose.connect(process.env.MONGODB_URI)
+    if (!process.env.MONGODB_URI) {
+        console.error("MONGODB_URI environment variable is required.");
+        process.exit(1);
+    }
+
+    return mongoose.connect(process.env.MONGODB_URI)
         .then(() => {
             console.log("MongoDB connection established successfully.");
         })
@@ -15,4 +20,4 @@ function connectToDB() {
         });
 }
 
-module.exports = connectToDB;
+module.exports = connectToDB;

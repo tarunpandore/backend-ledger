@@ -53,6 +53,14 @@ describe('1. System Health & Infrastructure', () => {
     expect(res.body.version).toBe('1.0.0');
     expect(res.body.timestamp).toBeDefined();
   });
+
+  test('GET /health returns 200 with connected DB status', async () => {
+    const res = await request(app).get('/health');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+    expect(res.body.db).toBe('connected');
+    expect(typeof res.body.uptime).toBe('number');
+  });
 });
 
 describe('2. Authentication, RBAC & Token Blacklist', () => {

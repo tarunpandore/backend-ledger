@@ -1,5 +1,6 @@
 const express = require('express');
 const cookieParser = require('cookie-parser');
+const mongoose = require('mongoose');
 
 const authRouter = require('./routes/auth.routes');
 const accountRouter = require('./routes/account.routes');
@@ -18,6 +19,17 @@ app.get('/', (req, res) => {
     res.status(200).json({
         message: "Backend Ledger API is operational",
         version: "1.0.0",
+        timestamp: new Date().toISOString()
+    });
+});
+
+// Readiness / liveness probe for Docker, Nginx, ALB, and Kubernetes
+app.get('/health', (req, res) => {
+    const dbConnected = mongoose.connection.readyState === 1;
+    res.status(dbConnected ? 200 : 503).json({
+        status: dbConnected ? 'ok' : 'degraded',
+        db: dbConnected ? 'connected' : 'disconnected',
+        uptime: Math.floor(process.uptime()),
         timestamp: new Date().toISOString()
     });
 });
