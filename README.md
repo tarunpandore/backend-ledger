@@ -1,6 +1,7 @@
 # 🏦 Backend Ledger — Double-Entry Financial Transaction Engine
 
-[![Node.js](https://img.shields.io/badge/Node.js-v18+-green.svg?logo=node.js)](https://nodejs.org/)
+[![CI/CD](https://github.com/tarunpandore/backend-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/tarunpandore/backend-ledger/actions/workflows/ci.yml)
+[![Node.js](https://img.shields.io/badge/Node.js-v24-green.svg?logo=node.js)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-5.x-lightgrey.svg?logo=express)](https://expressjs.com/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Atlas%20%2F%20ReplicaSet-forestgreen.svg?logo=mongodb)](https://www.mongodb.com/)
 [![Mongoose](https://img.shields.io/badge/Mongoose-9.x-red.svg?logo=mongoose)](https://mongoosejs.com/)
@@ -32,6 +33,7 @@ This system enforces core banking tenets: **immutable append-only ledgers**, **A
   - [Running the Server](#running-the-server)
 - [Testing Idempotency in Development](#-testing-idempotency-in-development)
 - [Security & Best Practices](#-security--best-practices)
+- [Docker, MongoDB Replica Set & CI/CD](#-docker-mongodb-replica-set--cicd)
 
 ---
 
@@ -125,6 +127,19 @@ Returns the API operational status.
   "message": "Backend Ledger API is operational",
   "version": "1.0.0",
   "timestamp": "2026-09-10T21:00:00.000Z"
+}
+```
+
+#### `GET /health`
+Readiness and liveness probe verifying both the HTTP server and MongoDB connection state (`503` if disconnected).
+
+**Response (`200 OK`):**
+```json
+{
+  "status": "ok",
+  "db": "connected",
+  "uptime": 5,
+  "timestamp": "2026-12-01T09:25:47.437Z"
 }
 ```
 
